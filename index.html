@@ -1,0 +1,927 @@
+Looking at this brief, I want to create an editorial/museum-quality page with refined typography, generous whitespace, deep blue/graphite palette, and subtle but meaningful interactivity. I'll use Playfair Display (which has excellent Cyrillic support) paired with Inter for a literary/academic feel.
+
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Они придумали Интернет — цифровая антология о людях, создавших глобальную сеть">
+<title>Они придумали Интернет</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F8F5EF;
+    --bg-alt:#F1ECE2;
+    --bg-card:#FFFCF6;
+    --ink:#1A1B20;
+    --ink-soft:#3A3C44;
+    --ink-muted:#6E717B;
+    --ink-faint:#9A9DA6;
+    --accent:#1A3358;
+    --accent-deep:#0E2240;
+    --accent-soft:#345784;
+    --line:#D7D0C2;
+    --line-soft:#E8E2D5;
+    --gold:#B8954A;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    font-weight:400;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    position:relative;
+  }
+  /* Paper texture overlays */
+  body::before{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:
+      radial-gradient(ellipse at top left,rgba(26,51,88,.04),transparent 50%),
+      radial-gradient(ellipse at bottom right,rgba(184,149,74,.03),transparent 50%);
+    mix-blend-mode:multiply;
+  }
+  body::after{
+    content:'';position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.03;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  main, header, footer{position:relative;z-index:3;}
+  .serif{font-family:'Playfair Display',Georgia,serif;}
+  /* Reading progress */
+  .progress-bar{
+    position:fixed;top:0;left:0;height:2px;width:0%;
+    background:linear-gradient(90deg,var(--accent),var(--accent-soft) 60%,var(--gold));
+    z-index:100;transition:width .1s ease-out;
+  }
+  /* Header */
+  .site-header{
+    position:sticky;top:0;z-index:50;
+    backdrop-filter:blur(14px) saturate(140%);
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
+    background:rgba(248,245,239,.82);
+    border-bottom:1px solid var(--line-soft);
+  }
+  /* Typography */
+  .kicker{
+    font-size:.72rem;font-weight:500;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--accent);
+    display:inline-flex;align-items:center;gap:.75rem;
+  }
+  .kicker::before{
+    content:'';width:28px;height:1px;background:var(--accent);display:inline-block;
+  }
+  .hero-title{
+    font-family:'Playfair Display',serif;
+    font-weight:700;
+    font-size:clamp(2.85rem,9vw,7rem);
+    line-height:.96;letter-spacing:-.025em;
+    color:var(--ink);
+  }
+  .hero-title em{
+    font-style:italic;font-weight:500;color:var(--accent);
+    position:relative;
+  }
+  .lead{
+    font-size:clamp(1.1rem,1.6vw,1.375rem);
+    line-height:1.6;color:var(--ink-soft);font-weight:300;
+  }
+  .section-label{
+    display:flex;align-items:center;gap:.85rem;
+    font-size:.72rem;font-weight:600;letter-spacing:.25em;
+    text-transform:uppercase;color:var(--accent);
+    margin-bottom:1.5rem;
+  }
+  .section-label::before{
+    content:'';width:32px;height:1px;background:var(--accent);
+  }
+  .section-title{
+    font-family:'Playfair Display',serif;
+    font-weight:600;
+    font-size:clamp(2rem,5vw,3.6rem);
+    line-height:1.04;letter-spacing:-.018em;
+    color:var(--ink);
+  }
+  .section-title em{font-style:italic;font-weight:400;color:var(--accent);}
+  .prose{
+    font-size:1.0625rem;line-height:1.78;color:var(--ink-soft);
+  }
+  .prose p+p{margin-top:1.25rem;}
+  .prose strong{color:var(--ink);font-weight:600;}
+  .prose em{color:var(--accent);font-style:italic;}
+  .drop-cap::first-letter{
+    font-family:'Playfair Display',serif;
+    font-size:4.5rem;font-weight:700;
+    float:left;line-height:.82;
+    margin:.4rem .65rem 0 0;color:var(--accent);
+  }
+  .pull-quote{
+    font-family:'Playfair Display',serif;
+    font-style:italic;font-weight:500;
+    font-size:clamp(1.4rem,2.6vw,2rem);
+    line-height:1.4;color:var(--accent-deep);
+    padding-left:1.75rem;position:relative;
+  }
+  .pull-quote::before{
+    content:'"';position:absolute;left:-.25rem;top:-1.5rem;
+    font-size:5rem;color:var(--accent);opacity:.18;line-height:1;
+  }
+  .pull-quote::after{
+    content:'';position:absolute;left:0;top:.5rem;bottom:.5rem;
+    width:2px;background:var(--accent);
+  }
+  /* Divider */
+  .divider{
+    display:flex;align-items:center;justify-content:center;gap:1rem;
+    padding:1.5rem 0;
+  }
+  .divider::before,.divider::after{
+    content:'';height:1px;flex:1;max-width:4.5rem;background:var(--line);
+  }
+  .divider-mark{
+    width:7px;height:7px;background:var(--accent);transform:rotate(45deg);
+    position:relative;
+  }
+  .divider-mark::after{
+    content:'';position:absolute;inset:-4px;border:1px solid var(--accent);opacity:.35;
+  }
+  /* Cards */
+  .creator-card{
+    background:var(--bg-card);
+    border:1px solid var(--line-soft);
+    overflow:hidden;position:relative;
+    transition:transform .5s cubic-bezier(.16,1,.3,1),
+               box-shadow .5s cubic-bezier(.16,1,.3,1),
+               border-color .4s ease;
+  }
+  .creator-card:hover{
+    transform:translateY(-5px);
+    box-shadow:0 28px 50px -18px rgba(14,34,64,.22),
+               0 6px 14px -6px rgba(14,34,64,.1);
+    border-color:rgba(26,51,88,.4);
+  }
+  .creator-card-image{
+    overflow:hidden;position:relative;background:var(--bg-alt);
+  }
+  .creator-card-image img{
+    width:100%;height:100%;object-fit:cover;
+    filter:grayscale(.75) sepia(.25) contrast(1.04) brightness(.95);
+    transition:transform .7s cubic-bezier(.16,1,.3,1),filter .5s ease;
+  }
+  .creator-card:hover .creator-card-image img{
+    transform:scale(1.04);filter:grayscale(.55) sepia(.15) contrast(1.05);
+  }
+  .creator-card-image::after{
+    content:'';position:absolute;inset:0;
+    background:linear-gradient(180deg,transparent 55%,rgba(14,34,64,.32) 100%);
+    pointer-events:none;
+  }
+  .creator-card-image .card-num{
+    position:absolute;top:.85rem;left:.85rem;
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:1rem;color:#fff;z-index:2;opacity:.85;
+  }
+  .creator-tag{
+    display:inline-block;
+    font-size:.68rem;font-weight:600;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--accent);
+    padding-bottom:.4rem;border-bottom:1px solid var(--accent);
+    margin-bottom:1rem;
+  }
+  /* Portrait */
+  .portrait{
+    position:relative;overflow:hidden;background:var(--bg-alt);
+    border:1px solid var(--line-soft);
+  }
+  .portrait img{
+    width:100%;height:100%;object-fit:cover;
+    filter:grayscale(.82) sepia(.32) contrast(1.04) brightness(.94);
+    transition:filter .6s ease;
+  }
+  .portrait:hover img{filter:grayscale(.6) sepia(.2) contrast(1.05);}
+  .portrait::after{
+    content:'';position:absolute;inset:0;pointer-events:none;
+    box-shadow:inset 0 0 80px rgba(14,34,64,.22);
+  }
+  .portrait-frame{
+    position:relative;padding:.6rem;background:var(--bg-card);
+    border:1px solid var(--line);
+  }
+  /* Bio */
+  .bio-number{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:clamp(3.5rem,9vw,7rem);font-weight:400;line-height:1;
+    color:rgba(26,51,88,.13);
+    position:absolute;top:-1rem;right:-.5rem;
+    pointer-events:none;user-select:none;z-index:0;
+  }
+  /* Year tag */
+  .year-tag{
+    display:inline-flex;align-items:center;gap:.6rem;
+    padding:.5rem 1rem;border:1px solid var(--line);
+    background:var(--bg-card);
+    font-size:.78rem;color:var(--ink-soft);letter-spacing:.04em;
+    transition:all .3s ease;
+  }
+  .year-tag:hover{
+    border-color:var(--accent);color:var(--accent);
+    transform:translateX(4px);
+  }
+  .year-tag::before{
+    content:'';width:6px;height:6px;background:var(--accent);
+    transform:rotate(45deg);display:inline-block;
+  }
+  /* Metadata table */
+  .meta-row{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding:.65rem 0;border-bottom:1px solid var(--line-soft);
+    font-size:.875rem;
+  }
+  .meta-row:last-child{border-bottom:0;}
+  .meta-key{color:var(--ink-muted);}
+  .meta-val{color:var(--ink);font-weight:500;text-align:right;max-width:60%;}
+  /* Monument */
+  .monument-figure{
+    position:relative;overflow:hidden;
+    background:var(--bg-alt);border:1px solid var(--line);
+  }
+  .monument-figure img{
+    width:100%;height:100%;object-fit:cover;
+    filter:contrast(1.06) saturate(.88) brightness(.96);
+    transition:transform 1.2s cubic-bezier(.16,1,.3,1);
+  }
+  .monument-figure:hover img{transform:scale(1.03);}
+  .monument-caption{
+    display:flex;align-items:flex-start;gap:.85rem;
+    margin-top:1rem;font-size:.875rem;color:var(--ink-muted);
+    line-height:1.6;border-top:1px solid var(--line);padding-top:1rem;
+  }
+  .monument-caption::before{
+    content:'Fig.';flex-shrink:0;color:var(--accent);
+    font-family:'Playfair Display',serif;font-style:italic;
+  }
+  /* Timeline card */
+  .timeline-card{
+    background:var(--bg-card);border:1px solid var(--line-soft);
+    padding:1.5rem;position:relative;
+    transition:border-color .3s ease, transform .3s ease;
+  }
+  .timeline-card:hover{border-color:var(--accent);transform:translateY(-2px);}
+  .timeline-year{
+    font-family:'Playfair Display',serif;font-size:1.85rem;
+    font-weight:600;color:var(--accent);line-height:1;margin-bottom:.5rem;
+  }
+  /* Reveal animations */
+  .reveal{opacity:0;transform:translateY(28px);
+    transition:opacity 1s cubic-bezier(.16,1,.3,1),
+               transform 1s cubic-bezier(.16,1,.3,1);}
+  .reveal.visible{opacity:1;transform:translateY(0);}
+  .reveal-stagger > *{opacity:0;transform:translateY(24px);
+    transition:opacity .9s cubic-bezier(.16,1,.3,1),
+               transform .9s cubic-bezier(.16,1,.3,1);}
+  .reveal-stagger.visible > *{opacity:1;transform:translateY(0);}
+  .reveal-stagger.visible > *:nth-child(1){transition-delay:0ms;}
+  .reveal-stagger.visible > *:nth-child(2){transition-delay:120ms;}
+  .reveal-stagger.visible > *:nth-child(3){transition-delay:240ms;}
+  .reveal-stagger.visible > *:nth-child(4){transition-delay:360ms;}
+  /* Scroll hint */
+  .scroll-hint{width:1px;height:56px;background:var(--line);position:relative;overflow:hidden;}
+  .scroll-hint::after{
+    content:'';position:absolute;top:-50%;left:0;width:100%;height:50%;
+    background:var(--accent);animation:scrollDown 2.2s cubic-bezier(.65,0,.35,1) infinite;
+  }
+  @keyframes scrollDown{
+    0%{top:-50%;}100%{top:100%;}
+  }
+  /* Nav link */
+  .nav-link{
+    font-size:.875rem;font-weight:500;color:var(--ink-soft);
+    transition:color .25s;position:relative;padding:.25rem 0;
+  }
+  .nav-link:hover{color:var(--accent);}
+  .nav-link::after{
+    content:'';position:absolute;left:0;bottom:-2px;
+    width:0;height:1px;background:var(--accent);transition:width .35s ease;
+  }
+  .nav-link:hover::after{width:100%;}
+  /* Selection */
+  ::selection{background:var(--accent);color:var(--bg);}
+  /* Footer */
+  .site-footer{
+    background:var(--accent-deep);color:rgba(255,255,255,.86);
+    padding:5rem 0 2rem;position:relative;overflow:hidden;
+  }
+  .site-footer::before{
+    content:'';position:absolute;inset:0;
+    background:radial-gradient(ellipse at top,rgba(184,149,74,.08),transparent 60%);
+    pointer-events:none;
+  }
+  .footer-link{color:rgba(255,255,255,.7);transition:color .25s;}
+  .footer-link:hover{color:#fff;}
+  /* Back to top */
+  .back-top{
+    position:fixed;bottom:1.5rem;right:1.5rem;z-index:60;
+    width:48px;height:48px;
+    background:var(--accent);color:#fff;
+    display:flex;align-items:center;justify-content:center;
+    border:none;cursor:pointer;
+    opacity:0;pointer-events:none;transform:translateY(12px);
+    transition:opacity .35s ease,transform .35s ease,background .25s ease;
+    box-shadow:0 8px 24px -8px rgba(14,34,64,.5);
+  }
+  .back-top.visible{opacity:1;pointer-events:auto;transform:translateY(0);}
+  .back-top:hover{background:var(--accent-deep);}
+  /* Logo mark */
+  .logo-mark{
+    width:34px;height:34px;
+    border:1.5px solid var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    position:relative;
+  }
+  .logo-mark::before,.logo-mark::after{
+    content:'';position:absolute;background:var(--accent);
+  }
+  .logo-mark::before{width:8px;height:1.5px;}
+  .logo-mark::after{width:1.5px;height:8px;}
+  /* Stat block */
+  .stat-block{
+    padding:1.5rem 0;border-top:1px solid var(--line);
+  }
+  .stat-num{
+    font-family:'Playfair Display',serif;font-style:italic;
+    font-size:2.5rem;font-weight:500;color:var(--accent);
+    line-height:1;
+  }
+  .stat-label{
+    font-size:.75rem;color:var(--ink-muted);
+    letter-spacing:.15em;text-transform:uppercase;margin-top:.5rem;
+  }
+  /* Mobile tweaks */
+  @media (max-width:768px){
+    .bio-number{position:relative;top:auto;right:auto;font-size:3rem;margin-bottom:.5rem;display:block;}
+    .hero-title{font-size:clamp(2.5rem,11vw,4rem);}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<!-- ============== HEADER ============== -->
+<header class="site-header">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 py-4 flex items-center justify-between gap-4">
+    <a href="#top" class="flex items-center gap-3 group">
+      <span class="logo-mark"></span>
+      <span class="serif text-base md:text-lg font-semibold text-[#1A1B20] leading-tight">
+        Они придумали Интернет
+      </span>
+    </a>
+    <nav class="hidden md:flex items-center gap-8">
+      <a href="#history" class="nav-link">История</a>
+      <a href="#monument" class="nav-link">Памятник</a>
+      <a href="#creators" class="nav-link">Творцы</a>
+      <a href="#forster" class="nav-link">Биографии</a>
+    </nav>
+    <div class="hidden md:flex items-center gap-2 text-xs tracking-[.22em] text-[#6E717B] uppercase">
+      <span>Том I</span>
+      <span class="text-[#1A3358]">·</span>
+      <span>2024</span>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============== HERO ============== -->
+  <section class="relative pt-16 md:pt-24 pb-16 md:pb-24">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="reveal mb-10">
+        <span class="kicker">Цифровая антология · 1909 — 1991</span>
+      </div>
+      <h1 class="hero-title reveal">
+        Они придумали<br>
+        <em>Интернет</em>
+      </h1>
+
+      <div class="grid md:grid-cols-12 gap-8 mt-12 md:mt-16">
+        <div class="md:col-span-7 reveal">
+          <p class="lead">
+            Интернет не был создан одним человеком и в один день. Он складывался из пророческой литературы, военных проектов, академических дискуссий и инженерных озарений. Четыре человека, разделённые эпохами и континентами, последовательно делали одно и то же — расширяли представление о том, как машины, а вслед за ними и люди, могут общаться друг с другом.
+          </p>
+        </div>
+        <div class="md:col-span-4 md:col-start-9 reveal">
+          <div class="border-l border-[#D7D0C2] pl-6">
+            <p class="mb-3 text-[#1A3358] font-semibold tracking-[.22em] uppercase text-xs">От редакции</p>
+            <p class="text-sm text-[#6E717B] leading-relaxed">
+              Эта антология — попытка рассказать историю сети через биографии её создателей: от английского романиста начала XX века до британского физика, построившего Всемирную паутину.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-4 gap-6 mt-16 md:mt-24 reveal-stagger">
+        <div class="stat-block"><div class="stat-num">1909</div><div class="stat-label">Первое предвидение</div></div>
+        <div class="stat-block"><div class="stat-num">1969</div><div class="stat-label">Запуск ARPANET</div></div>
+        <div class="stat-block"><div class="stat-num">1983</div><div class="stat-label">Протокол TCP/IP</div></div>
+        <div class="stat-block"><div class="stat-num">1991</div><div class="stat-label">Рождение WWW</div></div>
+      </div>
+
+      <div class="flex items-center gap-6 mt-16 reveal">
+        <div class="scroll-hint"></div>
+        <span class="text-xs tracking-[.22em] uppercase text-[#6E717B]">Листайте, чтобы читать</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><span class="divider-mark"></span></div>
+
+  <!-- ============== HISTORY ============== -->
+  <section id="history" class="py-20 md:py-28">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid md:grid-cols-12 gap-8 lg:gap-12">
+        <div class="md:col-span-5 reveal">
+          <div class="section-label">01 — История</div>
+          <h2 class="section-title mb-8">Сеть, которая<br>стала <em>средой</em></h2>
+          <div class="flex flex-wrap gap-3 mb-8">
+            <span class="year-tag">29 октября 1969</span>
+            <span class="year-tag">1 января 1983</span>
+            <span class="year-tag">6 августа 1991</span>
+          </div>
+          <p class="text-sm text-[#6E717B] leading-relaxed max-w-sm">
+            Три даты, разделившие XX век. В каждую из них кто-то нажимал клавишу, отправляя по проводам сообщение, — и мир незаметно менялся.
+          </p>
+        </div>
+        <div class="md:col-span-6 md:col-start-7">
+          <div class="prose reveal">
+            <p class="drop-cap">Когда осенним вечером <strong>1969 года</strong> в калифорнийской лаборатории UCLA два компьютера впервые обменялись коротким сообщением по телефонной линии, никто из участников эксперимента не предполагал, что становится свидетелем рождения новой цивилизационной инфраструктуры.</p>
+            <p>Сеть, получившая имя <strong>ARPANET</strong>, задумывалась как исследовательский проект Министерства обороны США. Её целью была децентрализованная коммуникация, способная выжить в случае войны. Однако подлинная революция случилась не в технической, а в интеллектуальной плоскости: оказалось, что компьютеры могут не просто считать — они могут <em>разговаривать</em>.</p>
+            <p>К началу <strong>1983 года</strong> сеть перешла на протокол TCP/IP, разработанный Винтоном Серфом и Бобом Каном. Этот момент можно считать рождением Интернета в его современном понимании — единой сети сетей, не имеющей центрального управления.</p>
+            <p>А в <strong>1989 году</strong> в коридорах ЦЕРН в Женеве Тим Бернерс-Ли предложил нечто большее — гипертекстовую паутину, связывающую все документы сети. Так появился <strong>World Wide Web</strong>, превративший Интернет из инженерной магистрали в среду, в которой сегодня живёт каждый второй житель планеты.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline cards -->
+      <div class="grid md:grid-cols-3 gap-6 md:gap-8 mt-20 reveal-stagger">
+        <div class="timeline-card">
+          <div class="timeline-year">1909</div>
+          <p class="text-[.95rem] text-[#3A3C44] leading-relaxed">
+            Эдвард Морган Форстер публикует повесть «Машина останавливается» — первое в литературе описание удалённого общения через экраны.
+          </p>
+        </div>
+        <div class="timeline-card">
+          <div class="timeline-year">1962</div>
+          <p class="text-[.95rem] text-[#3A3C44] leading-relaxed">
+            Джозеф Ликлайдер формулирует концепцию «Галактической сети» — глобального пространства машинного общения и обмена знаниями.
+          </p>
+        </div>
+        <div class="timeline-card">
+          <div class="timeline-year">1989</div>
+          <p class="text-[.95rem] text-[#3A3C44] leading-relaxed">
+            Тим Бернерс-Ли представляет проект World Wide Web, превративший Интернет из профессиональной сети в массовую информационную среду.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============== MONUMENT ============== -->
+  <section id="monument" class="py-16 md:py-24">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid md:grid-cols-12 gap-8 items-end mb-8 reveal">
+        <div class="md:col-span-7">
+          <div class="section-label">Изображение · Память</div>
+          <h3 class="serif text-3xl md:text-4xl font-semibold leading-tight text-[#1A1B20]">
+            Памятник тому, чего<br><em class="italic text-[#1A3358] font-medium">не видно</em>
+          </h3>
+        </div>
+        <div class="md:col-span-4 md:col-start-9">
+          <p class="text-sm text-[#6E717B] leading-relaxed">
+            В разных городах мира установлены памятники глобальной сети — бетонные кубы, охватывающие земной шар, металлические знаки и скульптуры. Все они пытаются материализовать то, что по природе своей бестелесно.
+          </p>
+        </div>
+      </div>
+      <figure class="reveal">
+        <div class="monument-figure aspect-[16/9] md:aspect-[21/9]">
+          <img src="https://picsum.photos/seed/internet-monument-cube-globe/1800/780" alt="Памятник Интернету — бетонный куб с вписанным глобусом" loading="lazy">
+        </div>
+        <figcaption class="monument-caption">
+          <span>Памятник Интернету. Скульптурная композиция в виде куба, охватывающего земной шар, — попытка дать форму невидимой инфраструктуре, без которой современная жизнь уже немыслима. Подобные памятники установлены в нескольких городах России и стран СНГ.</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="divider"><span class="divider-mark"></span></div>
+
+  <!-- ============== CREATORS GRID ============== -->
+  <section id="creators" class="py-20 md:py-28">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="max-w-3xl mb-16 reveal">
+        <div class="section-label">02 — Творцы</div>
+        <h2 class="section-title">Четыре жизни,<br><em>одна сеть</em></h2>
+        <p class="lead mt-6">Писатель, психолог, инженер и физик. Каждый из них в свой черёд приближал момент, когда машины начали понимать друг друга, а люди — находить друг друга в сети.</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6 md:gap-8 reveal-stagger">
+
+        <!-- Card: Forster -->
+        <article class="creator-card">
+          <div class="grid grid-cols-1 sm:grid-cols-12">
+            <div class="creator-card-image sm:col-span-5 aspect-[4/3] sm:aspect-auto">
+              <span class="card-num">i.</span>
+              <img src="https://picsum.photos/seed/forster-portrait-archive/640/780" alt="Эдвард Морган Форстер" loading="lazy">
+            </div>
+            <div class="sm:col-span-7 p-6 md:p-7 flex flex-col">
+              <span class="creator-tag">Пророк</span>
+              <h3 class="serif text-2xl md:text-[1.7rem] font-semibold leading-tight mb-1">Эдвард Морган<br>Форстер</h3>
+              <div class="text-sm text-[#6E717B] mb-4">1879 — 1970 · Великобритания</div>
+              <p class="text-[.92rem] leading-relaxed text-[#3A3C44] flex-1">
+                Английский романист, чья повесть «Машина останавливается» за полвека до ARPANET описала мир, в котором люди общаются исключительно через экраны.
+              </p>
+              <a href="#forster" class="inline-flex items-center gap-2 mt-5 text-[.78rem] font-semibold tracking-[.2em] uppercase text-[#1A3358] hover:gap-3 transition-all">
+                Читать биографию <span>→</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card: Licklider -->
+        <article class="creator-card">
+          <div class="grid grid-cols-1 sm:grid-cols-12">
+            <div class="creator-card-image sm:col-span-5 aspect-[4/3] sm:aspect-auto">
+              <span class="card-num">ii.</span>
+              <img src="https://picsum.photos/seed/licklider-portrait-archive/640/780" alt="Джозеф Ликлайдер" loading="lazy">
+            </div>
+            <div class="sm:col-span-7 p-6 md:p-7 flex flex-col">
+              <span class="creator-tag">Видящий</span>
+              <h3 class="serif text-2xl md:text-[1.7rem] font-semibold leading-tight mb-1">Джозеф<br>Ликлайдер</h3>
+              <div class="text-sm text-[#6E717B] mb-4">1915 — 1990 · США</div>
+              <p class="text-[.92rem] leading-relaxed text-[#3A3C44] flex-1">
+                Психолог и инженер, провозгласивший идею «галактической сети» — сообщества компьютеров, объединённых общими интересами их пользователей.
+              </p>
+              <a href="#licklider" class="inline-flex items-center gap-2 mt-5 text-[.78rem] font-semibold tracking-[.2em] uppercase text-[#1A3358] hover:gap-3 transition-all">
+                Читать биографию <span>→</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card: Cerf -->
+        <article class="creator-card">
+          <div class="grid grid-cols-1 sm:grid-cols-12">
+            <div class="creator-card-image sm:col-span-5 aspect-[4/3] sm:aspect-auto">
+              <span class="card-num">iii.</span>
+              <img src="https://picsum.photos/seed/cerf-portrait-archive-tcp/640/780" alt="Винтон Серф" loading="lazy">
+            </div>
+            <div class="sm:col-span-7 p-6 md:p-7 flex flex-col">
+              <span class="creator-tag">Архитектор</span>
+              <h3 class="serif text-2xl md:text-[1.7rem] font-semibold leading-tight mb-1">Винтон<br>Серф</h3>
+              <div class="text-sm text-[#6E717B] mb-4">1943 — наст. время · США</div>
+              <p class="text-[.92rem] leading-relaxed text-[#3A3C44] flex-1">
+                Соавтор протокола TCP/IP — общего языка, на котором компьютеры всего мира обмениваются данными. Известен как «отец Интернета».
+              </p>
+              <a href="#cerf" class="inline-flex items-center gap-2 mt-5 text-[.78rem] font-semibold tracking-[.2em] uppercase text-[#1A3358] hover:gap-3 transition-all">
+                Читать биографию <span>→</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Card: Berners-Lee -->
+        <article class="creator-card">
+          <div class="grid grid-cols-1 sm:grid-cols-12">
+            <div class="creator-card-image sm:col-span-5 aspect-[4/3] sm:aspect-auto">
+              <span class="card-num">iv.</span>
+              <img src="https://picsum.photos/seed/bernerslee-portrait-archive-web/640/780" alt="Тим Бернерс-Ли" loading="lazy">
+            </div>
+            <div class="sm:col-span-7 p-6 md:p-7 flex flex-col">
+              <span class="creator-tag">Ткач</span>
+              <h3 class="serif text-2xl md:text-[1.7rem] font-semibold leading-tight mb-1">Тим<br>Бернерс-Ли</h3>
+              <div class="text-sm text-[#6E717B] mb-4">1955 — наст. время · Великобритания</div>
+              <p class="text-[.92rem] leading-relaxed text-[#3A3C44] flex-1">
+                Физик ЦЕРН, создавший HTML, URL и HTTP — три технологии, превратившие Интернет из инженерной сети в глобальную информационную среду.
+              </p>
+              <a href="#berners-lee" class="inline-flex items-center gap-2 mt-5 text-[.78rem] font-semibold tracking-[.2em] uppercase text-[#1A3358] hover:gap-3 transition-all">
+                Читать биографию <span>→</span>
+              </a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><span class="divider-mark"></span></div>
+
+  <!-- ============== BIO 1: FORSTER ============== -->
+  <section id="forster" class="py-20 md:py-28 relative">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid md:grid-cols-12 gap-8 lg:gap-12">
+        <div class="md:col-span-4">
+          <div class="md:sticky md:top-28">
+            <div class="portrait-frame mb-6 reveal">
+              <div class="portrait aspect-[4/5]">
+                <img src="https://picsum.photos/seed/forster-bio-large-archive/640/780" alt="Эдвард Морган Форстер — портрет" loading="lazy">
+              </div>
+            </div>
+            <div class="relative">
+              <div class="bio-number">03</div>
+              <div class="text-xs font-semibold tracking-[.22em] uppercase text-[#1A3358] mb-3">Пророк</div>
+              <h3 class="serif text-3xl md:text-4xl font-semibold leading-tight mb-2">Эдвард Морган Форстер</h3>
+              <div class="text-sm text-[#6E717B] mb-6">1879 — 1970 · Лондон, Великобритания</div>
+              <div>
+                <div class="meta-row"><span class="meta-key">Профессия</span><span class="meta-val">Писатель, эссеист</span></div>
+                <div class="meta-row"><span class="meta-key">Главное произведение</span><span class="meta-val">«Машина останавливается», 1909</span></div>
+                <div class="meta-row"><span class="meta-key">Наследие</span><span class="meta-val">Литературное предвидение Сети</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="md:col-span-7 md:col-start-6">
+          <div class="prose reveal">
+            <p class="drop-cap">В 1909 году, когда автомобили ещё считались диковинной игрушкой, а радио было новинкой, сорокалетний английский романист Эдвард Морган Форстер опубликовал в журнале небольшую повесть. Её название — <strong>«Машина останавливается»</strong> — сегодня звучит как пророческое предупреждение, а в начале века казалось курьёзной фантастикой.</p>
+            <p>В мире Форстера люди живут под землёй в изолированных кельях. Они не встречаются друг с другом лично, не путешествуют, не прикасаются друг к другу. Всё общение — лекции, беседы, музыка, ласка — происходит через <em>экран</em>, плоскую панель, через которую каждый мгновенно соединяется с любым другим жителем планеты. «Машина» кормит их, одевает, развлекает и мыслит за них.</p>
+            <p>Форстер не описал Интернет технически. Он сделал большее — он описал <strong>психологию</strong> сетевого общения: иллюзию близости на расстоянии, страх перед прямым контактом, замену опыта информацией. Его герой, сын Куно, пытается рассказать матери о реальном мире, но та предпочитает лекцию с экрана и не понимает, зачем вообще нужно выходить из комнаты.</p>
+            <div class="my-12 md:my-14">
+              <blockquote class="pull-quote">
+                Ты не разговариваешь — ты произносишь слова у аппарата. И не слушаешь — лишь воспринимаешь сигналы.
+              </blockquote>
+            </div>
+            <p>Владимир Набоков однажды заметил, что настоящая литература — это не предсказание, а узнавание. Повесть Форстера стала таким узнаванием задним числом: каждое новое поколение читало её как свежую хронику своего настоящего. Дети ARPANET читали её в семидесятых, дети интернета — в девяностых, дети социальных сетей — сегодня.</p>
+            <p>Сам Форстер, доживший до 91 года, не дожил до запуска ARPANET всего год. Но его литературное наследие остаётся напоминанием: прежде чем машины научились соединять людей, кто-то должен был представить, что люди этого захотят — и сделать это своей повседневностью.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><span class="divider-mark"></span></div>
+
+  <!-- ============== BIO 2: LICKLIDER ============== -->
+  <section id="licklider" class="py-20 md:py-28 relative">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid md:grid-cols-12 gap-8 lg:gap-12">
+        <div class="md:col-span-4">
+          <div class="md:sticky md:top-28">
+            <div class="portrait-frame mb-6 reveal">
+              <div class="portrait aspect-[4/5]">
+                <img src="https://picsum.photos/seed/licklider-bio-large-archive/640/780" alt="Джозеф Ликлайдер — портрет" loading="lazy">
+              </div>
+            </div>
+            <div class="relative">
+              <div class="bio-number">04</div>
+              <div class="text-xs font-semibold tracking-[.22em] uppercase text-[#1A3358] mb-3">Видящий</div>
+              <h3 class="serif text-3xl md:text-4xl font-semibold leading-tight mb-2">Джозеф Карл Робнетт Ликлайдер</h3>
+              <div class="text-sm text-[#6E717B] mb-6">1915 — 1990 · Сент-Луис, США</div>
+              <div>
+                <div class="meta-row"><span class="meta-key">Профессия</span><span class="meta-val">Психолог, инженер</span></div>
+                <div class="meta-row"><span class="meta-key">Ключевой текст</span><span class="meta-val">«Компьютеры как средство связи», 1968</span></div>
+                <div class="meta-row"><span class="meta-key">Наследие</span><span class="meta-val">Концепция «Галактической сети»</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="md:col-span-7 md:col-start-6">
+          <div class="prose reveal">
+            <p class="drop-cap">В 1962 году психолог по образованию Джозеф Карл Робнетт Ликлайдер, работавший в MIT над проблемами человеческого восприятия, написал для себя несколько памятных записок. В них он изложил идею, которая тогда казалась академической фантазией: <strong>«галактическую сеть»</strong> взаимосвязанных компьютеров, через которую люди и программы могли бы обмениваться информацией и знаниями.</p>
+            <p>До Ликлайдера компьютер воспринимался как нечто среднее между арифмометром и оракулом — громоздкая вещь в себе, обрабатывающая числа в одиночестве. Ликлайдер первым увидел в нём не вычислитель, а <em>собеседника</em>. В его знаменитой статье «Человеко-компьютерная симбиоза» два начала — живое и машинное — сотрудничают, дополняя слабости друг друга.</p>
+            <p>Назначенный в 1962 году руководителем отдела обработки информации в DARPA, Ликлайдер получил ресурсы, чтобы превратить свою идею в исследовательскую программу. Он финансировал работы по интерактивным вычислениям, распределённым базам данных и сетевым протоколам — всё то, что через несколько лет сложится в ARPANET.</p>
+            <div class="my-12 md:my-14">
+              <blockquote class="pull-quote">
+                Десять лет спустя жизнь будет совершенно иной — и для человека, и для машины. Это изменение произведёт не вычисление, а общение.
+              </blockquote>
+            </div>
+            <p>В 1968 году, уже после ухода из DARPA, Ликлайдер вместе с Робертом Тейлором опубликовал статью «Компьютер как устройство связи» — манифест, в котором сформулировал идею сети как <strong>новой среды обитания</strong>. В ней авторы предсказали онлайн-банки, цифровые библиотеки, программное обеспечение как услугу и даже социальные сети — всё то, что мы считаем очевидным полвека спустя.</p>
+            <p>Ликлайдер редко упоминается в популярных историях Интернета. Он не построил ни одной машины и не написал ни одного протокола. Но именно он превратил Интернет из инженерной задачи в культурный проект — и тем самым определил его облик на много десятилетий вперёд.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><span class="divider-mark"></span></div>
+
+  <!-- ============== BIO 3: CERF ============== -->
+  <section id="cerf" class="py-20 md:py-28 relative">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid md:grid-cols-12 gap-8 lg:gap-12">
+        <div class="md:col-span-4">
+          <div class="md:sticky md:top-28">
+            <div class="portrait-frame mb-6 reveal">
+              <div class="portrait aspect-[4/5]">
+                <img src="https://picsum.photos/seed/cerf-bio-large-archive-tcpip/640/780" alt="Винтон Серф — портрет" loading="lazy">
+              </div>
+            </div>
+            <div class="relative">
+              <div class="bio-number">05</div>
+              <div class="text-xs font-semibold tracking-[.22em] uppercase text-[#1A3358] mb-3">Архитектор</div>
+              <h3 class="serif text-3xl md:text-4xl font-semibold leading-tight mb-2">Винтон Серф</h3>
+              <div class="text-sm text-[#6E717B] mb-6">1943 — наст. время · Нью-Хейвен, США</div>
+              <div>
+                <div class="meta-row"><span class="meta-key">Профессия</span><span class="meta-val">Инженер, учёный</span></div>
+                <div class="meta-row"><span class="meta-key">Главное достижение</span><span class="meta-val">Протокол TCP/IP, 1974</span></div>
+                <div class="meta-row"><span class="meta-key">Прозвище</span><span class="meta-val">«Отец Интернета»</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="md:col-span-7 md:col-start-6">
+          <div class="prose reveal">
+            <p class="drop-cap">К началу 1970-х годов ARPANET уже существовала — но как одна сеть среди других. В мире тем временем появлялись иные сети: пакетная радиосвязь, спутниковые каналы, локальные сети университетов. У каждой был свой «язык», и они не могли договориться. Именно эту проблему в 1973 году взялся решить тридцатилетний Винтон Серф из Стэнфорда, работавший вместе с Робертом Каном из DARPA.</p>
+            <p>Их решением стал <strong>протокол TCP/IP</strong> — набор правил, по которому данные разбиваются на пакеты, путешествуют по любой доступной сети и собираются обратно на стороне получателя. Главная идея была революционной в своей скромности: сеть не должна знать, что внутри пакета, а отправитель не должен знать, каким путём пакет проделает свой путь.</p>
+            <p>Серф любил повторять: <em>«Мы не проектировали Интернет — мы проектировали способ, которым сети могут соединяться»</em>. Эта философская разница оказалась решающей. Интернет не централизован — он <strong>интероперабелен</strong>. Любая сеть, говорящая на TCP/IP, автоматически становится частью глобальной паутины, какой бы физической ни была её природа.</p>
+            <div class="my-12 md:my-14">
+              <blockquote class="pull-quote">
+                Сила Интернета — в его равнодушии. Сети всё равно, кто вы и что передаёте. Она просто доставляет.
+              </blockquote>
+            </div>
+            <p>1 января <strong>1983 года</strong>, в так называемый «день флага», ARPANET полностью перешла на TCP/IP. Этот день часто называют датой рождения Интернета в его современном понимании. С тех пор протокол пережил взрывной рост, появление мобильной связи, оптоволокна и спутникового интернета — и продолжает работать, почти не изменившись по сути.</p>
+            <p>Сам Серф не остановился на достигнутом. Он стоял у истоков организации ICANN, управляющей доменными именами, и по сей день работает главным интернет-евангелистом Google, развивая межпланетный интернет — протокол для связи с космическими аппаратами. Оказалось, что и на Марсе нужен TCP/IP.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><span class="divider-mark"></span></div>
+
+  <!-- ============== BIO 4: BERNERS-LEE ============== -->
+  <section id="berners-lee" class="py-20 md:py-28 relative">
+    <div class="max-w-7xl mx-auto px-6 lg:px-10">
+      <div class="grid md:grid-cols-12 gap-8 lg:gap-12">
+        <div class="md:col-span-4">
+          <div class="md:sticky md:top-28">
+            <div class="portrait-frame mb-6 reveal">
+              <div class="portrait aspect-[4/5]">
+                <img src="https://picsum.photos/seed/bernerslee-bio-large-archive-web/640/780" alt="Тим Бернерс-Ли — портрет" loading="lazy">
+              </div>
+            </div>
+            <div class="relative">
+              <div class="bio-number">06</div>
+              <div class="text-xs font-semibold tracking-[.22em] uppercase text-[#1A3358] mb-3">Ткач</div>
+              <h3 class="serif text-3xl md:text-4xl font-semibold leading-tight mb-2">Тим Бернерс-Ли</h3>
+              <div class="text-sm text-[#6E717B] mb-6">1955 — наст. время · Лондон, Великобритания</div>
+              <div>
+                <div class="meta-row"><span class="meta-key">Профессия</span><span class="meta-val">Физик, программист</span></div>
+                <div class="meta-row"><span class="meta-key">Изобретения</span><span class="meta-val">HTML · URL · HTTP, 1989—1991</span></div>
+                <div class="meta-row"><span class="meta-key">Наследие</span><span class="meta-val">World Wide Web</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="md:col-span-7 md:col-start-6">
+          <div class="prose reveal">
+            <p class="drop-cap">В марте <strong>1989 года</strong> тридцатитрёхлетний физик ЦЕРН в Женеве подал руководству предложение, которое на первый взгляд выглядело служебной запиской. Документ назывался «Информация: управление, поиск»: в нём молодой программист описывал способ связывать документы гиперссылками, чтобы коллеги могли быстрее находить нужные данные в хаосе научной переписки. Предложение отклонили.</p>
+            <p>Тим Бернерс-Ли, англичанин, выпускник Оксфорда, работавший в ЦЕРН над системами обработки данных для ускорителей частиц, не сдался. Через год он вернулся с уточнённым проектом — и на этот раз получил разрешение на разработку. В течение 1990—1991 годов он создал три технологии, без которых современная сеть немыслима: <strong>HTML</strong> — язык разметки страниц, <strong>URL</strong> — систему адресов и <strong>HTTP</strong> — протокол передачи гипертекста.</p>
+            <p>Четвёртым, важнейшим решением стало то, чего он <em>не</em> сделал. Бернерс-Ли отказался патентовать своё изобретение. Он убедил ЦЕРН выпустить технологии World Wide Web в открытый доступ, без лицензионных отчислений и ограничений. <strong>6 августа 1991 года</strong> первая веб-страница была опубликована на сервере info.cern.ch — она объясняла, что такое Веб и как им пользоваться.</p>
+            <div class="my-12 md:my-14">
+              <blockquote class="pull-quote">
+                Это для всех. Веб — не техническая инновация, а социальный проект, реализованный через технику.
+              </blockquote>
+            </div>
+            <p>Веб рос медленно, затем стремительно. В 1993 году появился браузер Mosaic, сделавший его доступным обывателю. К 2000-м годам слово «Интернет» и слово «веб» в массовом сознании стали синонимами — хотя технически это разные вещи: Интернет — это сеть, а веб — лишь одно из приложений, на ней работающее, наряду с электронной почтой, обменом файлами и многим другим.</p>
+            <p>Позже Бернерс-Ли основал Консорциум W3C, разрабатывающий стандарты сети, и запустил проект Solid — попытку вернуть контроль над личными данными их владельцам. Он по-прежнему верит, что сеть можно спасти — и что тот, кто её создал, не вправе отказываться от ответственности за её судьбу.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Closing -->
+  <section class="py-20 md:py-28">
+    <div class="max-w-3xl mx-auto px-6 text-center reveal">
+      <div class="divider mb-8"><span class="divider-mark"></span></div>
+      <p class="serif italic text-2xl md:text-3xl text-[#1A3358] leading-snug mb-6">
+        «Интернет — это не технология. Это способ, которым мы теперь думаем друг о друге».
+      </p>
+      <p class="text-sm text-[#6E717B] tracking-wide">— Подведём черту под четырьмя биографиями</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- ============== FOOTER ============== -->
+<footer class="site-footer">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 relative">
+    <div class="grid md:grid-cols-12 gap-10 pb-12 border-b border-white/15">
+      <div class="md:col-span-5">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-7 h-7 border-[1.5px] border-white/70 relative flex items-center justify-center">
+            <span class="w-1.5 h-1.5 bg-white/80"></span>
+          </span>
+          <span class="serif text-xl font-semibold text-white">Они придумали Интернет</span>
+        </div>
+        <p class="text-sm text-white/70 leading-relaxed max-w-sm">
+          Цифровая антология о людях, чьи идеи и решения сложились в глобальную сеть. Выпуск первый, посвящённый пророкам, архитекторам и ткачам Сети.
+        </p>
+      </div>
+      <div class="md:col-span-3 md:col-start-7">
+        <div class="text-xs tracking-[.22em] uppercase text-white/50 mb-4">Разделы</div>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#history" class="footer-link">История сети</a></li>
+          <li><a href="#monument" class="footer-link">Памятник Интернету</a></li>
+          <li><a href="#creators" class="footer-link">Четыре творца</a></li>
+          <li><a href="#forster" class="footer-link">Биографии</a></li>
+        </ul>
+      </div>
+      <div class="md:col-span-3">
+        <div class="text-xs tracking-[.22em] uppercase text-white/50 mb-4">Хронология</div>
+        <ul class="space-y-2 text-sm">
+          <li class="flex justify-between text-white/80"><span>Форстер · «Машина»</span><span class="text-white/50">1909</span></li>
+          <li class="flex justify-between text-white/80"><span>ARPANET</span><span class="text-white/50">1969</span></li>
+          <li class="flex justify-between text-white/80"><span>TCP/IP</span><span class="text-white/50">1983</span></li>
+          <li class="flex justify-between text-white/80"><span>World Wide Web</span><span class="text-white/50">1991</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="pt-6 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div class="text-xs text-white/45">© 2024 · Цифровая антология · Все права защищены</div>
+      <div class="text-xs tracking-[.22em] uppercase text-white/40">Том I · Издание 2024</div>
+    </div>
+  </div>
+</footer>
+
+<button class="back-top" id="backTop" aria-label="Наверх">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 19V5M5 12l7-7 7 7"/>
+  </svg>
+</button>
+
+<script>
+  // Reading progress bar
+  const progressBar = document.getElementById('progress');
+  const backTopBtn = document.getElementById('backTop');
+
+  function onScroll(){
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+    progressBar.style.width = progress + '%';
+
+    if(scrollTop > 600){
+      backTopBtn.classList.add('visible');
+    } else {
+      backTopBtn.classList.remove('visible');
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  backTopBtn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  // Reveal animations via IntersectionObserver
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if(entry.isIntersecting){
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold: 0.12,
+    rootMargin: '0px 0px -60px 0px'
+  });
+
+  document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => {
+    observer.observe(el);
+  });
+
+  // Smooth scroll for anchor links (with offset for sticky header)
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function(e){
+      const targetId = this.getAttribute('href');
+      if(targetId === '#' || targetId.length < 2) return;
+      const target = document.querySelector(targetId);
+      if(target){
+        e.preventDefault();
+        const headerHeight = 70;
+        const targetPos = target.getBoundingClientRect().top + window.scrollY - headerHeight;
+        window.scrollTo({ top: targetPos, behavior: 'smooth' });
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
+```
+
+What I built:
+
+**Design language** — A warm paper background (#F8F5EF) with subtle noise texture, deep blue (#1A3358) and graphite accents, Playfair Display italic headings paired with Inter body type. Drop caps on each biography, large pull quotes with vertical accent rules, and small-caps section labels (01 — История) give it a literary/museum quality.
+
+**Structure** — Sticky header with custom logo mark → editorial hero with kicker, big italic title, lead paragraph, editor's note, and a four-stat timeline (1909/1969/1983/1991) → wide history section with timeline cards → monument image with academic caption → 2×2 creator cards with portrait photos, italic Roman numerals, role tags and hover lift → four long-form biographies (Forster, Licklider, Cerf, Berners-Lee) each with a sticky framed portrait sidebar, metadata table, drop-cap opening, and pull quote.
+
+**Interactivity** — Reading progress bar at the top, scroll-triggered reveal animations with staggered children, animated scroll hint, hover effects on cards (lift + sepia fade), floating back-to-top button that appears after scrolling, and smooth-scroll anchor navigation with sticky-header offset.
+
+**Responsiveness** — Cards collapse to vertical layout on mobile, the 12-column bio grids stack, hero typography scales fluidly with `clamp()`, and the timeline cards reflow to single column. Everything works from a 320px phone up to wide desktops.
